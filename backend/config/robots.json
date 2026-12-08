@@ -1,0 +1,58 @@
+{
+  "_comment": "Catálogo dos robôs que registram work notes '[<ROBOT_NOTE_TAG>][RPA][<robô>]' no ServiceNow. A chave é o nome do robô na tag. minutes = minutos que um analista gastaria fazendo a mesma ação (ESTIMATIVA, ajuste à vontade). stage: Detecção | Triagem | Diagnóstico | Comunicação | Resolução | Encerramento. icon: nome de ícone lucide (radar, copy, tags, search, file-search, link, eye, wrench, x-circle, database, sparkles, check-check). Relido a cada cálculo. Alerta de robô parado: maxSilenceHours (padrão 24h; o limite real é o maior entre isso e 4× o intervalo médio entre ações em 30 dias) e monitor: false para não monitorar. Os robôs abaixo são exemplos: troque pelos seus.",
+  "default": {
+    "minutes": 5,
+    "stage": "Diagnóstico",
+    "icon": "bot"
+  },
+  "_robotUsers": "Usuários do ServiceNow que são automações (regex, sem diferenciar maiúsculas). Ações deles não contam como intervenção humana.",
+  "robotUsers": [
+    "automation\\.bot",
+    "automation assistant",
+    "^system$"
+  ],
+  "robots": {
+    "incident-detector": {
+      "label": "Detector de incidentes",
+      "stage": "Detecção",
+      "icon": "radar",
+      "minutes": 8,
+      "desc": "Detecta o erro na origem e abre o incidente automaticamente, já classificado."
+    },
+    "duplicate-detector": {
+      "label": "Detector de duplicidade",
+      "stage": "Triagem",
+      "icon": "copy",
+      "minutes": 4,
+      "desc": "Verifica se já existe incidente aberto para o mesmo caso."
+    },
+    "external-visibility": {
+      "label": "Visibilidade externa",
+      "stage": "Comunicação",
+      "icon": "eye",
+      "minutes": 3,
+      "desc": "Identifica incidentes que precisam de visibilidade para o cliente."
+    },
+    "similar-tickets": {
+      "label": "Tickets similares",
+      "stage": "Diagnóstico",
+      "icon": "search",
+      "minutes": 12,
+      "desc": "Busca incidentes parecidos já resolvidos para apoiar o diagnóstico."
+    },
+    "auto-reprocess": {
+      "label": "Reprocessamento automático",
+      "stage": "Resolução",
+      "icon": "wrench",
+      "minutes": 20,
+      "desc": "Reprocessa o registro automaticamente e resolve o incidente."
+    },
+    "closure-analysis": {
+      "label": "Análise de encerramento",
+      "stage": "Encerramento",
+      "icon": "check-check",
+      "minutes": 6,
+      "desc": "Avalia a qualidade do encerramento do incidente."
+    }
+  }
+}

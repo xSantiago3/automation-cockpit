@@ -1,0 +1,48 @@
+{
+  "_comment": "Catálogo de correções por trava de proposta. Casa pelo código de erro (codes) ou pelo nome da etapa (stages, sem diferenciar acentos/maiúsculas). steps = passos conhecidos; robot = tag do robô que aplica a correção (para checar se está ativo); problem = PRB de referência. O cockpit completa com o histórico real do ServiceNow. Relido a cada consulta. Os itens abaixo são exemplos fictícios: troque pelos seus.",
+  "fixes": [
+    {
+      "id": "err1001-validacao-documentos",
+      "title": "Documento recusado na validação (ERR1001)",
+      "match": {
+        "codes": [
+          "ERR1001"
+        ],
+        "stages": [
+          "VALIDAÇÃO DE DOCUMENTOS"
+        ]
+      },
+      "cause": "Na Validação de Documentos, o serviço de conferência devolve ERR1001 e a proposta não avança.",
+      "steps": [
+        "Reenviar os documentos para a validação: avançar o workflow da proposta com a ação de reenvio.",
+        "Confirmar na Consulta de Proposta o evento DOCOK com sucesso e a saída da fase VALIDAÇÃO DE DOCUMENTOS.",
+        "Se o ERR1001 voltar após o reenvio, tratar como caso novo no PRB de referência."
+      ],
+      "robot": "auto-reprocess",
+      "robotLabel": "Reprocessamento automático",
+      "problem": "PRB0000001",
+      "doneWhen": {
+        "action": "DOCOK"
+      }
+    },
+    {
+      "id": "err2002-timeout-integracao",
+      "title": "Timeout na integração com o parceiro (ERR2002)",
+      "match": {
+        "codes": [
+          "ERR2002"
+        ],
+        "stages": [
+          "ENVIO AO PARCEIRO"
+        ]
+      },
+      "cause": "O envio ao parceiro excede o tempo limite e a proposta fica parada no Envio ao Parceiro.",
+      "steps": [
+        "Conferir no Dynatrace se o serviço do parceiro está com problem aberto.",
+        "Reprocessar o envio quando o serviço normalizar.",
+        "Se o timeout persistir, abrir incidente para o time da integração."
+      ],
+      "problem": "PRB0000002"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Paleta da interface. Para trocar a identidade visual, altere SÓ este bloco.
+  brand-*  : índigo (cor principal)
+  ok/warn/bad : cores semânticas de status (não são de marca)
+*/
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, Arial, sans-serif;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-900: #312e81;
+
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+  --color-bad: #dc2626;
+
+  --color-bg: #f6f7f9;
+  --color-card: #ffffff;
+  --color-fg: #1a1d24;
+  --color-muted: #64697a;
+  --color-line: #e3e6ec;
+  --color-soft: #f1f3f6;
+
+  /* Séries de gráfico: 1 = atual/automatizado, 2 = anterior/manual */
+  --color-series-1: #4f46e5;
+  --color-series-2: #0e9aa7;
+  --color-grid: #e3e6ec;
+
+  /* Estágios do fluxo de incidente (Detecção → Encerramento), escolhidos para daltonismo.
+     Dois tons ficam < 3:1 no fundo claro: sempre acompanhados de rótulo/legenda. */
+  --color-stage-1: #7c3aed;
+  --color-stage-2: #0e9aa7;
+  --color-stage-3: #eb6834;
+  --color-stage-4: #2a78d6;
+  --color-stage-5: #eda100;
+  --color-stage-6: #e87ba4;
+}
+
+.dark {
+  --color-bg: #0f1218;
+  --color-card: #171b23;
+  --color-fg: #e8ebf1;
+  --color-muted: #9aa1b0;
+  --color-line: #2a303b;
+  --color-soft: #1f242d;
+  --color-series-1: #818cf8;
+  --color-series-2: #1fa2ae;
+  --color-grid: #2a303b;
+  --color-stage-1: #9d6cf5;
+  --color-stage-2: #1fa2ae;
+  --color-stage-3: #d95926;
+  --color-stage-4: #3987e5;
+  --color-stage-5: #c98500;
+  --color-stage-6: #d55181;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+
+/* ---------------------------------------------- Trabalho das Automações */
+@keyframes journey-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes journey-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-500) 45%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-brand-500) 0%, transparent); }
+}
+@keyframes journey-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.journey-in { animation: journey-in 0.45s ease-out both; }
+.journey-glow { animation: journey-glow 2.4s ease-in-out infinite; }
+.journey-grow { transform-origin: left; animation: journey-grow 0.9s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .journey-in, .journey-glow, .journey-grow { animation: none; }
+}

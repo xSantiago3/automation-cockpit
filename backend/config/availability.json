@@ -1,0 +1,16 @@
+{
+  "_doc": "Horário de operação por cliente (nome da company no ServiceNow). Fora dessas janelas a indisponibilidade não conta. days: 0=dom ... 6=sáb. Horários em America/Sao_Paulo.",
+  "default": { "label": "24h", "windows": [{ "days": [0, 1, 2, 3, 4, 5, 6], "start": "00:00", "end": "24:00" }] },
+  "clients": {
+    "_exemplo seg-sex 08-19 + sáb 08-14": {
+      "label": "seg a sex 08h-19h • sáb 08h-14h",
+      "windows": [
+        { "days": [1, 2, 3, 4, 5], "start": "08:00", "end": "19:00" },
+        { "days": [6], "start": "08:00", "end": "14:00" }
+      ]
+    }
+  },
+  "thresholds": { "green": 99.5, "amber": 97.5 },
+  "_partialWeight": "Peso da indisponibilidade parcial (0 a 1). 1 = conta igual à total; 0.5 = metade do tempo.",
+  "partialWeight": 0.5
+}
