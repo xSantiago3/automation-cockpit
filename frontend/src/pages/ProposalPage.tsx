@@ -130,7 +130,7 @@ export function ProposalPage() {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
             inputMode="numeric"
-            placeholder="Número da proposta (ex.: 123456789)"
+            placeholder={import.meta.env.MODE==='lab'?'Proposta de exemplo: 1001042':'Número da proposta (ex.: 123456789)'}
             className="flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"
           />
         </div>

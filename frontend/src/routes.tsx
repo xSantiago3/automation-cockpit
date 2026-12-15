@@ -7,6 +7,7 @@ import {
   FileBarChart,
   Gauge,
   HeartPulse,
+  FlaskConical,
   History,
   LayoutGrid,
   MessageSquare,
@@ -129,6 +130,24 @@ export const NAV: NavItem[] = [
     ready: true,
   },
 ];
+
+if (import.meta.env.MODE === 'lab') {
+  NAV.unshift({ path: '/simulation', label: 'Simular incidente', title: 'Simular incidente', subtitle: 'Diagnóstico, correção e validação de serviços da loja', icon: FlaskConical });
+  if (new URLSearchParams(window.location.search).get('lang') === 'en') {
+    const titles:Record<string,string> = {
+      '/simulation':'Simulate incident','/automation-work':'Automation activity','/availability-map':'Availability map',
+      '/automations-report':'Automation report','/automations-report-new':'Dynatrace metrics','/mttr-priority':'Operational efficiency',
+      '/automations':'Automated tasks','/agent-chat':'Agent chat','/agent-health-check':'Client health','/proposal':'Proposal lookup','/history':'History'
+    };
+    for(const item of NAV) {
+      if(isGroup(item))item.label='Governance metrics';
+      for(const page of isGroup(item)?item.children:[item]){
+        page.title=page.label=titles[page.path]??page.label;
+        page.subtitle=page.path==='/automation-work'?'Incident handling and automated recovery':'Command Center · Demo';
+      }
+    }
+  }
+}
 
 export const ALL_PAGES: PageRoute[] = NAV.flatMap((i) => (isGroup(i) ? i.children : [i]));
 

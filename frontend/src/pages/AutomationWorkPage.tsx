@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AlertTriangle, ArrowRight, Bot, CircleCheck, Clock, RefreshCw, Search, Ticket, Zap } from 'lucide-react';
 import { silentLabel, useRobotsHealth, type RobotsHealth } from '../components/layout/RobotAlert';
@@ -11,6 +11,7 @@ import { useClients } from '../lib/clients';
 import { api, cn } from '../lib/utils';
 import { STATUS_LABEL, ago, iconOf, nf, stageKey, stageVar, useCountUp, type SearchHit, type Showcase } from '../lib/journey';
 
+const english = import.meta.env.MODE === 'lab' && new URLSearchParams(window.location.search).get('lang') === 'en';
 const PERIODS = [7, 30, 90] as const;
 
 export function AutomationWorkPage() {
@@ -66,17 +67,18 @@ function Hero({ data, loading, days, setDays, onOpen, onRefresh, refreshing, act
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">{days === 7 ? 'Últimos 7 dias' : `Últimos ${days} dias`}</h2>
-          <p className="text-sm text-muted">Triagens, consultas, diagnósticos e resoluções feitas pelos robôs nos incidentes do ServiceNow.</p>
+          <h2 className="text-lg font-semibold">{english ? `Last ${days} days` : `Últimos ${days} dias`}</h2>
+          <p className="text-sm text-muted">{english ? 'Automated triage, investigation, diagnostics and recovery for ServiceNow incidents.' : 'Triagens, consultas, diagnósticos e resoluções feitas pelos robôs nos incidentes do ServiceNow.'}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-lg border border-line bg-card p-0.5">
             {PERIODS.map((p) => (
               <button key={p} onClick={() => setDays(p)} className={cn('rounded-md px-3 py-1 text-sm transition-colors', p === days ? 'bg-soft font-medium text-fg' : 'text-muted hover:text-fg')}>
-                {p} dias
+                {p} {english ? 'days' : 'dias'}
               </button>
             ))}
           </div>
+          {import.meta.env.MODE === 'lab' && <Link className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-sm font-medium text-white hover:bg-brand-600" to="/simulation"><Zap size={15}/>{english ? 'Simulate outage' : 'Simular incidente'}</Link>}
           <button onClick={onRefresh} className="rounded-lg border border-line bg-card p-2 text-muted hover:text-fg" title="Atualizar">
             <RefreshCw size={14} className={cn(refreshing && 'animate-spin')} />
           </button>
@@ -85,12 +87,12 @@ function Hero({ data, loading, days, setDays, onOpen, onRefresh, refreshing, act
 
       <SearchBox onOpen={onOpen} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Kpi icon={Zap} label="Ações executadas" value={k?.actions} sub={k ? `${nf(k.perDay, 1)} por dia` : ''} loading={loading} />
-        <Kpi icon={Ticket} label="Incidentes atendidos" value={k?.incidents} loading={loading} />
-        <Kpi icon={CircleCheck} label="Resolvidos pela automação" value={k?.resolvedByAutomation} loading={loading} />
-        <Kpi icon={Bot} label="Robôs no período" value={k?.robots} sub={activeNow != null ? `${activeNow} ativos agora` : ''} loading={loading} />
-        <Kpi icon={Clock} label="Horas economizadas" value={k?.hoursSaved} sub="estimativa · ações com resultado" loading={loading} accent />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 max-lg:[&>*:last-child]:col-span-2">
+        <Kpi icon={Zap} label={english ? 'Actions completed' : 'Ações executadas'} value={k?.actions} sub={k ? `${nf(k.perDay, 1)} ${english ? 'per day' : 'por dia'}` : ''} loading={loading} />
+        <Kpi icon={Ticket} label={english ? 'Incidents handled' : 'Incidentes atendidos'} value={k?.incidents} loading={loading} />
+        <Kpi icon={CircleCheck} label={english ? 'Automatically resolved' : 'Resolvidos pela automação'} value={k?.resolvedByAutomation} loading={loading} />
+        <Kpi icon={Bot} label={english ? 'Active bots' : 'Robôs no período'} value={k?.robots} sub={activeNow != null ? `${activeNow} ${english ? 'active now' : 'ativos agora'}` : ''} loading={loading} />
+        <Kpi icon={Clock} label={english ? 'Hours saved' : 'Horas economizadas'} value={k?.hoursSaved} sub={english ? 'estimated · effective actions' : 'estimativa · ações com resultado'} loading={loading} accent />
       </div>
     </div>
   );
@@ -138,11 +140,11 @@ function SearchBox({ onOpen }: { onOpen: (n: string) => void }) {
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setFocus(true)}
           onKeyDown={(e) => e.key === 'Enter' && go()}
-          placeholder="Buscar incidente por número ou descrição para ver o fluxo"
-          className="flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+          placeholder={english ? 'Search by incident ID or description' : 'Buscar incidente por número ou descrição para ver o fluxo'}
+          className="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"
         />
         <button onClick={() => go()} className="flex items-center gap-1 rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-600">
-          Ver fluxo <ArrowRight size={14} />
+          {english ? 'View flow' : 'Ver fluxo'} <ArrowRight size={14} />
         </button>
       </div>
       {show && (
@@ -171,7 +173,7 @@ function DailyChart({ data }: { data: Showcase }) {
   const rows = useMemo(() => data.series.map((r) => ({ ...r, label: String(r.day).slice(8, 10) + '/' + String(r.day).slice(5, 7) })), [data.series]);
   const stages = data.stages.filter((s) => !hidden.includes(s));
   return (
-    <ChartCard title="Ações dos robôs por dia" subtitle="Empilhado por estágio do atendimento · clique na legenda para isolar" info="Cada ação é uma work note com a tag dos robôs (ROBOT_NOTE_TAG, padrão '[Automation]') registrada no incidente.">
+    <ChartCard title={english ? 'Daily bot activity' : 'Ações dos robôs por dia'} subtitle={english ? 'Grouped by stage · click a legend to filter' : 'Empilhado por estágio do atendimento · clique na legenda para isolar'} info="Cada ação é uma work note com a tag dos robôs (ROBOT_NOTE_TAG, padrão '[Automation]') registrada no incidente.">
       <div className="mb-2 flex flex-wrap justify-end gap-2 text-xs">
         {data.stages.map((s) => (
           <button key={s} onClick={() => setHidden((h) => (h.includes(s) ? h.filter((x) => x !== s) : [...h, s]))} className={cn('flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-muted hover:bg-soft', hidden.includes(s) && 'opacity-40')}>
@@ -291,8 +293,8 @@ function Highlights({ data, onOpen }: { data: Showcase; onOpen: (n: string) => v
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-line px-5 py-4">
-        <h3 className="font-semibold">Resolvidos pela automação</h3>
-        <p className="text-xs text-muted">Casos recentes encerrados sem fila de analista.</p>
+        <h3 className="font-semibold">{english ? 'Resolved by automation' : 'Resolvidos pela automação'}</h3>
+        <p className="text-xs text-muted">{english ? 'Recent incidents resolved without manual intervention.' : 'Casos recentes encerrados sem fila de analista.'}</p>
       </div>
       <ul className="divide-y divide-line">
         {data.highlights.map((h) => (
@@ -306,7 +308,7 @@ function Highlights({ data, onOpen }: { data: Showcase; onOpen: (n: string) => v
                 </div>
                 <div className="truncate text-xs text-muted">{h.description}</div>
               </div>
-              <span className="shrink-0 text-[11px] text-muted">{h.actions} ações</span>
+              <span className="shrink-0 text-[11px] text-muted">{h.actions} {english?'actions':'ações'}</span>
             </button>
           </li>
         ))}
@@ -318,7 +320,7 @@ function Highlights({ data, onOpen }: { data: Showcase; onOpen: (n: string) => v
 function Feed({ data, onOpen }: { data: Showcase; onOpen: (n: string) => void }) {
   return (
     <Card className="p-5">
-      <h3 className="font-semibold">Últimas ações</h3>
+      <h3 className="font-semibold">{english?'Latest actions':'Últimas ações'}</h3>
       <ul className="mt-3 max-h-[520px] space-y-1 overflow-auto pr-1">
         {data.feed.map((f, i) => {
           const Icon = iconOf(f.icon);

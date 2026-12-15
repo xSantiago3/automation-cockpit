@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { ALL_PAGES } from './routes';
@@ -26,16 +27,21 @@ const IMPLEMENTED: Record<string, () => React.JSX.Element> = {
   '/proposal': ProposalPage,
 };
 
+const demo = import.meta.env.MODE === 'lab';
+const Simulation = lazy(() => import('./lab/start'));
+const params = new URLSearchParams(window.location.search);
+const home = demo ? (params.has('case') || Number(params.get('step')) > 0 ? '/simulation' : '/automation-work') : '/history';
 export function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/history" replace />} />
-        {ALL_PAGES.map((p) => {
+        <Route index element={<Navigate to={home} replace />} />
+        {demo && <Route path="/simulation" element={<Suspense fallback={null}><Simulation /></Suspense>} />}
+        {ALL_PAGES.filter(p=>p.path!=='/simulation').map((p) => {
           const Page = IMPLEMENTED[p.path];
           return <Route key={p.path} path={p.path} element={Page ? <Page /> : <PlaceholderPage page={p} />} />;
         })}
-        <Route path="*" element={<Navigate to="/history" replace />} />
+        <Route path="*" element={<Navigate to={home} replace />} />
       </Route>
     </Routes>
   );

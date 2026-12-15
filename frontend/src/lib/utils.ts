@@ -3,6 +3,7 @@ import { clsx, type ClassValue } from 'clsx';
 export const cn = (...c: ClassValue[]) => clsx(c);
 
 export async function api<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
+  if (import.meta.env.MODE === 'lab') return (await import('../lab/api')).demo(path, params) as T;
   const url = new URL(path, window.location.origin);
   for (const [k, v] of Object.entries(params ?? {})) {
     if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
@@ -17,6 +18,7 @@ export async function api<T>(path: string, params?: Record<string, string | numb
 }
 
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  if (import.meta.env.MODE === 'lab') return (await import('../lab/api')).demo(path, {}, body) as T;
   const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? `${res.status} ${res.statusText}`);

@@ -104,7 +104,7 @@ export function AutomationsPage() {
         <Card className="p-10 text-center text-sm text-muted">Nenhum job template encontrado com os filtros atuais.</Card>
       )}
 
-      <LaunchModal template={selected} onClose={() => setSelected(null)} />
+      <LaunchModal {...(import.meta.env.MODE==='lab'?{title:'Simular automação',actionLabel:'Simular execução',subtitle:'A execução é local e não altera nenhum servidor.'}:{})} template={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

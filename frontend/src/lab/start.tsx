@@ -1,7 +1,6 @@
-import { createRoot } from 'react-dom/client';
+import { Button, Card, Select } from '../components/ui';
 import {
   Activity,
-  ArrowUpRight,
   Check,
   ChevronRight,
   GitBranch,
@@ -63,25 +62,14 @@ const coords: Record<string, number[]> = {
   notifications: [690, 281],
 };
 const source = 'https://github.com/xSantiago3/';
-function Lab() {
+export default function Simulation() {
   const [index, select] = useState(
     Math.max(
       0,
       cases.findIndex((c) => c[0] === query.get('case')),
     ),
   );
-  const [
-    target,
-    titlePT,
-    titleEN,
-    evidence,
-    key,
-    ,
-    good,
-    errors,
-    latency,
-    job,
-  ] = cases[index];
+  const [target, titlePT, titleEN, evidence, key, , good, errors, latency, job] = cases[index];
   const [history, log] = useState<Phase[]>(() => {
     const path: Phase[] = ['ready'];
     for (const code of (query.get('trail') || '').slice(0, 200)) {
@@ -89,9 +77,7 @@ function Lab() {
       if (next === 'ready') break;
       path.push(next);
     }
-    return path.length > 1
-      ? path
-      : checkpoints[Number(query.get('step'))] || ['ready'];
+    return path.length > 1 ? path : checkpoints[Number(query.get('step'))] || ['ready'];
   });
   const phase = history[history.length - 1];
   const active = phase !== 'ready' && phase !== 'healthy';
@@ -102,16 +88,9 @@ function Lab() {
   const [answer, reply] = useState('');
   const affected = impact(target);
   const highlighted = focus ? impact(focus) : active || before ? affected : [];
-  const { ticket, diagnosis, diff } = records.find(
-    (row) => row.ticket.ci === target,
-  )!;
+  const { ticket, diagnosis, diff } = records.find((row) => row.ticket.ci === target)!;
   const incident = ticket.number;
-  const checkpoint =
-    phase === 'healthy'
-      ? 5
-      : phase === 'failed'
-        ? 6
-        : Math.min(history.length - 1, 3);
+  const checkpoint = phase === 'healthy' ? 5 : phase === 'failed' ? 6 : Math.min(history.length - 1, 3);
   const resume =
     '&step=' +
     checkpoint +
@@ -150,114 +129,57 @@ function Lab() {
     }, 2000);
     return () => clearTimeout(timer);
   }, [phase, fail]);
-  const graph =
-    '/graph/?theme=dark&lang=' +
-    lang +
-    '&case=' +
-    target +
-    '&fault=' +
-    (active || before ? target : '') +
-    resume;
+  const graph = '/graph/?theme=dark&lang=' + lang + '&case=' + target + '&fault=' + (active || before ? target : '') + resume;
   const status = events[phase];
   const statusClass = phase === 'failed' ? 'red' : active ? 'amber' : 'green';
 
   return (
     <>
-      <header>
-        <div>
-          <a className="logo" href={'/' + lang + '/'}>
-            道
+      <div className="simulation space-y-4">
+        <section className="flex flex-wrap items-center justify-between gap-3">
+          <a href={'?lang=' + (en ? 'pt' : 'en') + '&case=' + target + resume + '#/simulation'} className="inline-flex items-center gap-2">
+            <Languages />
+            {en ? 'Português' : 'English'}
           </a>
-          <strong>Command Center</strong>
-          <span className="tag">AIOps Lab</span>
-          <nav>
-            <a href={graph}>
-              Knowledge Graph <ArrowUpRight />
-            </a>
-            <a
-              href={'?lang=' + (en ? 'pt' : 'en') + '&case=' + target + resume}
-            >
-              <Languages />
-              {en ? 'PT' : 'EN'}
-            </a>
-          </nav>
-        </div>
-      </header>
-      <main>
-        <section className="intro">
-          <div>
-            <small>ALLAN OSHIMA　/　LIVE ENGINEERING LAB</small>
-            <h1>{t('Operações em tempo real', 'Live operations')}</h1>
-            <p>
-              {t(
-                'Ambiente simulado • Explore o impacto de uma falha e recupere a loja.',
-                'Simulation • Explore the impact of an outage and recover the store.',
-              )}
-            </p>
-          </div>
-          <button className="quiet" onClick={() => window.print()}>
+          <Button variant="outline" onClick={() => window.print()}>
             <Download />
             {t('Relatório PDF', 'PDF report')}
-          </button>
+          </Button>
         </section>
-        <div className="controls">
-          <label>
+        <div className="controls flex flex-wrap items-end gap-2">
+          <label className="flex flex-1 flex-col gap-1 text-xs text-muted">
             {t('Cenário', 'Scenario')}{' '}
-            <select
-              disabled={phase === 'running'}
-              value={index}
-              onChange={(e) => reset(+e.target.value)}
-            >
+            <Select disabled={phase === 'running'} value={index} onChange={(e) => reset(+e.target.value)}>
               {cases.map((c, i) => (
                 <option key={c[0]} value={i}>
                   {en ? c[2] : c[1]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <button
-            className="quiet"
-            aria-label={t('Reiniciar', 'Reset')}
-            onClick={() => reset(index)}
-          >
+          <Button variant="outline" aria-label={t('Reiniciar', 'Reset')} onClick={() => reset(index)}>
             <RotateCcw />
-          </button>
-          <button
-            className="primary"
-            disabled={phase === 'running'}
-            onClick={step}
-          >
+          </Button>
+          <Button className="primary" disabled={phase === 'running'} onClick={step}>
             <Play />
             {labels[phase]}
-          </button>
+          </Button>
         </div>
-        <section className="kpis">
+        <section className="kpis grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            [
-              t('Disponibilidade', 'Availability'),
-              (active ? 100 - errors : 100) + '%',
-            ],
+            [t('Disponibilidade', 'Availability'), (active ? 100 - errors : 100) + '%'],
             [t('Erros', 'Error rate'), (active ? errors : 0) + '%'],
-            [
-              t('Latência P95', 'P95 latency'),
-              (active ? latency : 120) + ' ms',
-            ],
-            [
-              t('Impacto', 'Affected'),
-              (active ? affected.length : 0) + ' / 10',
-            ],
+            [t('Latência P95', 'P95 latency'), (active ? latency : 120) + ' ms'],
+            [t('Impacto', 'Affected'), (active ? affected.length : 0) + ' / 10'],
           ].map(([key, value], i) => (
-            <article key={key}>
+            <Card key={key} className="relative p-4">
               <small>{key}</small>
               <b className={active ? 'red' : 'green'}>{value}</b>
               <svg className="spark" viewBox="0 0 100 30" aria-hidden>
                 <polyline
                   points={
                     '0,23 12,23 19,21 24,24 31,22 40,23 45,22 ' +
-                    (phase === 'ready'
-                      ? '65,23 75,21 100,23'
-                      : '48,5 54,8 65,3 74,7 ' +
-                        (active ? '85,4 100,6' : '80,22 100,22'))
+                    (phase === 'ready' ? '65,23 75,21 100,23' : '48,5 54,8 65,3 74,7 ' + (active ? '85,4 100,6' : '80,22 100,22'))
                   }
                   transform={i === 0 ? 'translate(0,30) scale(1,-1)' : ''}
                   stroke={active ? '#fd887b' : '#54dabc'}
@@ -265,12 +187,12 @@ function Lab() {
                   strokeWidth="2"
                 />
               </svg>
-            </article>
+            </Card>
           ))}
         </section>
-        <div className="grid">
+        <div className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
           <div>
-            <article className="graph">
+            <Card className="graph p-5">
               <h2>
                 <Network />
                 Knowledge Graph <a href={graph}>{t('Explorar', 'Explore')} ↗</a>
@@ -281,21 +203,9 @@ function Lab() {
                 <span className="red">● {t('Origem', 'Origin')}</span>
               </div>
               <div className="canvas">
-                <svg
-                  viewBox="0 0 760 335"
-                  role="group"
-                  aria-label="Service map"
-                >
+                <svg viewBox="0 0 760 335" role="group" aria-label="Service map">
                   <defs>
-                    <marker
-                      id="a"
-                      viewBox="0 0 10 10"
-                      refX="9"
-                      refY="5"
-                      markerWidth="5"
-                      markerHeight="5"
-                      orient="auto-start-reverse"
-                    >
+                    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
                       <path d="M0 0L10 5L0 10" fill="#819695" />
                     </marker>
                   </defs>
@@ -303,8 +213,7 @@ function Lab() {
                     deps.map((b) => {
                       const [x, y] = coords[a],
                         [u, v] = coords[b];
-                      const edge =
-                        highlighted.includes(a) && highlighted.includes(b);
+                      const edge = highlighted.includes(a) && highlighted.includes(b);
                       return (
                         <path
                           key={a + b}
@@ -312,16 +221,7 @@ function Lab() {
                           d={
                             a === 'gateway' && b === 'accounts'
                               ? 'M217 145V80'
-                              : 'M' +
-                                (x + 60) +
-                                ' ' +
-                                y +
-                                'H' +
-                                (x + u) / 2 +
-                                'V' +
-                                v +
-                                'H' +
-                                (u - 63)
+                              : 'M' + (x + 60) + ' ' + y + 'H' + (x + u) / 2 + 'V' + v + 'H' + (u - 63)
                           }
                           fill="none"
                           stroke={edge ? '#ffc976' : '#526066'}
@@ -345,13 +245,7 @@ function Lab() {
                       }}
                       onClick={() => pick(id)}
                       transform={'translate(' + x + ' ' + y + ')'}
-                      className={
-                        highlighted.includes(id)
-                          ? id === (focus || target)
-                            ? 'red'
-                            : 'amber'
-                          : 'green'
-                      }
+                      className={highlighted.includes(id) ? (id === (focus || target) ? 'red' : 'amber') : 'green'}
                     >
                       <rect x="-60" y="-22" width="120" height="44" rx="9" />
                       <circle cx="-48" r="4" fill="currentColor" />
@@ -367,38 +261,27 @@ function Lab() {
                   <>
                     <strong>What if · {focus}</strong>
                     <p>{highlighted.join(' ← ')}</p>
-                    <button onClick={() => pick(null)}>
-                      {t('Voltar ao cenário', 'Back to incident')}
-                    </button>
+                    <Button onClick={() => pick(null)}>{t('Voltar ao cenário', 'Back to incident')}</Button>
                   </>
                 ) : phase === 'healthy' ? (
-                  <button onClick={() => compare(!before)}>
-                    {before
-                      ? t('Ver recuperação', 'Show recovery')
-                      : t('Ver impacto anterior', 'Show previous impact')}
-                  </button>
+                  <Button onClick={() => compare(!before)}>
+                    {before ? t('Ver recuperação', 'Show recovery') : t('Ver impacto anterior', 'Show previous impact')}
+                  </Button>
                 ) : (
-                  t(
-                    'Selecione um serviço para prever o impacto de uma falha.',
-                    'Select a service to predict the impact of an outage.',
-                  )
+                  t('Selecione um serviço para prever o impacto de uma falha.', 'Select a service to predict the impact of an outage.')
                 )}
               </div>
-            </article>
-            <article>
+            </Card>
+            <Card className="p-5">
               <h2>
                 <GitBranch />
-                RCA & Self-Healing{' '}
-                <a href={source + 'aiops-rca-agent'}>GitHub ↗</a>
+                RCA & Self-Healing <a href={source + 'aiops-rca-agent'}>GitHub ↗</a>
               </h2>
               {history.includes('rca') ? (
                 <>
                   <p>{diagnosis.hypothesis}</p>
                   <p>
-                    {t(
-                      'A configuração mudou antes do alerta. Restaurar',
-                      'Configuration changed before the alert. Restore',
-                    )}{' '}
+                    {t('A configuração mudou antes do alerta. Restaurar', 'Configuration changed before the alert. Restore')}{' '}
                     <code>
                       {key}={good}
                     </code>
@@ -413,13 +296,7 @@ function Lab() {
                           'Diff checked by Self-Healing against a synthetic configuration.',
                         )}
                       </p>
-                      <a href={source + 'aiops-self-healing'}>
-                        {t(
-                          'Proposta de correção • ver projeto',
-                          'Proposed fix • view project',
-                        )}{' '}
-                        ↗
-                      </a>
+                      <a href={source + 'aiops-self-healing'}>{t('Proposta de correção • ver projeto', 'Proposed fix • view project')} ↗</a>
                     </>
                   )}
                 </>
@@ -431,54 +308,46 @@ function Lab() {
                   )}
                 </p>
               )}
-            </article>
+            </Card>
           </div>
           <div>
-            <article aria-live="polite">
-              <h2>
-                <Activity />
-                {t('Linha do tempo', 'Timeline')}{' '}
-                <span className={statusClass}>
-                  {phase === 'ready' ? 'SLO 99.9%' : incident}
-                </span>
-              </h2>
-              <h3 className={statusClass}>{status}</h3>
-              {phase !== 'ready' && (
-                <p>
-                  {label} · P1
-                  <br />
-                  {diagnosis.hypothesis}
-                </p>
-              )}
-              {history.map((s, i) => (
-                <div className="event" key={i}>
-                  {s === 'failed' ? <CircleAlert /> : <Check />}
-                  {events[s]}
-                  {s === 'running' && ' · ' + job}
-                </div>
-              ))}
-              {phase === 'review' && (
-                <label className="failure">
-                  <input
-                    type="checkbox"
-                    checked={fail}
-                    onChange={(e) => inject(e.target.checked)}
-                  />
-                  {t(
-                    'Simular falha de validação',
-                    'Simulate failed verification',
-                  )}
-                </label>
-              )}
-              {phase === 'running' && <progress />}
-              {phase !== 'ready' && (
-                <button disabled={phase === 'running'} onClick={step}>
-                  {labels[phase]}
-                  <ChevronRight />
-                </button>
-              )}
-            </article>
-            <article>
+            <div aria-live="polite">
+              <Card className="p-5">
+                <h2>
+                  <Activity />
+                  {t('Linha do tempo', 'Timeline')} <span className={statusClass}>{phase === 'ready' ? 'SLO 99.9%' : incident}</span>
+                </h2>
+                <h3 className={statusClass}>{status}</h3>
+                {phase !== 'ready' && (
+                  <p>
+                    {label} · P1
+                    <br />
+                    {diagnosis.hypothesis}
+                  </p>
+                )}
+                {history.map((s, i) => (
+                  <div className="event" key={i}>
+                    {s === 'failed' ? <CircleAlert /> : <Check />}
+                    {events[s]}
+                    {s === 'running' && ' · ' + job}
+                  </div>
+                ))}
+                {phase === 'review' && (
+                  <label className="failure">
+                    <input type="checkbox" checked={fail} onChange={(e) => inject(e.target.checked)} />
+                    {t('Simular falha de validação', 'Simulate failed verification')}
+                  </label>
+                )}
+                {phase === 'running' && <progress />}
+                {phase !== 'ready' && (
+                  <Button disabled={phase === 'running'} onClick={step}>
+                    {labels[phase]}
+                    <ChevronRight />
+                  </Button>
+                )}
+              </Card>
+            </div>
+            <Card className="p-5">
               <h2>
                 <Terminal />
                 AWX · {t('Simulação', 'Simulation')}
@@ -486,22 +355,11 @@ function Lab() {
               <pre>
                 $ {job}.yml
                 {history.includes('running')
-                  ? '\nTASK [health_check] ' +
-                    (phase === 'running'
-                      ? '…'
-                      : phase === 'failed'
-                        ? 'FAILED'
-                        : 'OK')
+                  ? '\nTASK [health_check] ' + (phase === 'running' ? '…' : phase === 'failed' ? 'FAILED' : 'OK')
                   : '\n' + t('Aguardando aprovação', 'Awaiting approval')}
               </pre>
               <details>
-                <summary>
-                  {t(
-                    'Execuções reais gravadas no laboratório',
-                    'Recorded lab runs',
-                  )}{' '}
-                  ↗
-                </summary>
+                <summary>{t('Execuções reais gravadas no laboratório', 'Recorded lab runs')} ↗</summary>
                 <p>
                   {t(
                     'Cada playbook restaura um serviço HTTP de teste e verifica a loja inteira.',
@@ -512,8 +370,7 @@ function Lab() {
                   .filter((item) => item.name === job)
                   .map((item) => (
                     <div key={item.id} className="event">
-                      #{item.id} · {item.name} · {item.status} ·{' '}
-                      {item.elapsed.toFixed(2)}s
+                      #{item.id} · {item.name} · {item.status} · {item.elapsed.toFixed(2)}s
                     </div>
                   ))}
                 {job === 'restore_pool' && (
@@ -525,40 +382,23 @@ function Lab() {
                   </p>
                 )}
               </details>
-              <small>
-                {t('WhatsApp • prévia local', 'WhatsApp • local preview')}
-              </small>
+              <small>{t('WhatsApp • prévia local', 'WhatsApp • local preview')}</small>
               <p className="bubble">
-                {phase === 'ready'
-                  ? t('Nenhuma mensagem enviada.', 'No message sent.')
-                  : incident + ' · ' + label + ' · ' + status}
+                {phase === 'ready' ? t('Nenhuma mensagem enviada.', 'No message sent.') : incident + ' · ' + label + ' · ' + status}
               </p>
-            </article>
-            <article>
+            </Card>
+            <Card className="p-5">
               <h2>{t('Consultar grafo', 'Query graph')}</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const id = Object.keys(links).find((k) =>
-                    ask.toLowerCase().includes(k),
-                  );
+                  const id = Object.keys(links).find((k) => ask.toLowerCase().includes(k));
                   if (!id) {
-                    reply(
-                      t(
-                        'Informe o nome de um serviço do grafo.',
-                        'Enter a service name from the graph.',
-                      ),
-                    );
+                    reply(t('Informe o nome de um serviço do grafo.', 'Enter a service name from the graph.'));
                     return;
                   }
                   pick(id);
-                  reply(
-                    id +
-                      ' · ' +
-                      t('Impacto', 'Impact') +
-                      ' → ' +
-                      impact(id).join(', '),
-                  );
+                  reply(id + ' · ' + t('Impacto', 'Impact') + ' → ' + impact(id).join(', '));
                 }}
               >
                 <input
@@ -568,27 +408,15 @@ function Lab() {
                   onChange={(e) => question(e.target.value)}
                   placeholder={t('E se o Redis cair?', 'What if Redis fails?')}
                 />
-                <button aria-label="OK">
+                <Button aria-label="OK">
                   <ChevronRight />
-                </button>
+                </Button>
               </form>
-              <p>
-                {answer ||
-                  t(
-                    'Consulta local por nome do serviço.',
-                    'Local lookup by service name.',
-                  )}
-              </p>
-            </article>
+              <p>{answer || t('Consulta local por nome do serviço.', 'Local lookup by service name.')}</p>
+            </Card>
           </div>
         </div>
-        <footer>
-          <a href={source + 'automation-cockpit'}>Command Center ↗</a>
-          <a href={source + 'aiops-knowledge-graph'}>Knowledge Graph ↗</a>
-          <a href={'/' + lang + '/'}>← {t('Portfólio', 'Portfolio')}</a>
-        </footer>
-      </main>
+      </div>
     </>
   );
 }
-createRoot(document.getElementById('root')!).render(<Lab />);

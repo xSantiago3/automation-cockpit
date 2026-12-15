@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { Network, ArrowLeft, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { NAV, isGroup, type PageRoute } from '../../routes';
 import { cn } from '../../lib/utils';
 
@@ -41,13 +41,13 @@ function Item({ page, collapsed, nested }: { page: PageRoute; collapsed: boolean
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ close }: { close?: () => void } = {}) {
   const [collapsed, setCollapsed] = useState(false);
   const { pathname } = useLocation();
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   return (
-    <aside className={cn('flex shrink-0 flex-col border-r border-line bg-card transition-all', collapsed ? 'w-16' : 'w-60')}>
+    <aside onClick={e=>{if((e.target as HTMLElement).closest('a'))close?.()}} className={cn('flex h-full shrink-0 flex-col border-r border-line bg-card transition-all', collapsed ? 'w-16' : 'w-60')}>
       <div className="flex flex-col items-center gap-1 border-b border-line px-3 py-5">
         <div className="flex items-center gap-2">
           <span className="text-2xl font-bold text-brand-500">&gt;</span>
@@ -57,6 +57,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-2">
+        {import.meta.env.MODE === 'lab' && <a href={'/graph/?lang=' + (new URLSearchParams(location.search).get('lang')==='en'?'en':'pt')} title="Knowledge Graph" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-soft"><Network size={18}/>{!collapsed && 'Knowledge Graph'}</a>}
         {NAV.map((item) => {
           if (!isGroup(item)) return <Item key={item.path} page={item} collapsed={collapsed} />;
           const active = item.children.some((c) => c.path === pathname);
@@ -90,6 +91,7 @@ export function Sidebar() {
             </div>
           );
         })}
+        {import.meta.env.MODE === 'lab' && <a href={new URLSearchParams(location.search).get('lang')==='en'?'/en/':'/pt/'} title="Portfólio" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted hover:bg-soft"><ArrowLeft size={18}/>{!collapsed && 'Portfólio'}</a>}
       </nav>
 
       <button

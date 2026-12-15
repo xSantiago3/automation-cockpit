@@ -20,7 +20,7 @@ export function ClientFilter() {
 
   const toggle = (name: string) => setSelected((cur) => (cur.includes(name) ? cur.filter((s) => s !== name) : [...cur, name]));
   const list = (clients.data ?? []).filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
-  const label = !selected.length ? 'Todos os clientes' : selected.length === 1 ? selected[0] : `${selected.length} clientes`;
+  const label = !selected.length ? (import.meta.env.MODE==='lab'&&new URLSearchParams(location.search).get('lang')==='en'?'All clients':'Todos os clientes') : selected.length === 1 ? selected[0] : `${selected.length} clientes`;
 
   return (
     <div ref={ref} className="relative">
@@ -30,11 +30,11 @@ export function ClientFilter() {
         title="Filtrar clientes"
       >
         <Building2 size={16} className="text-brand-200" />
-        <span className="max-w-48 truncate">{label}</span>
+        <span className="hidden sm:block max-w-48 truncate">{label}</span>
         <ChevronDown size={14} className={cn('transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-72 rounded-xl border border-line bg-card text-fg shadow-xl">
+        <div className="absolute -right-9 sm:right-0 z-40 mt-2 w-72 rounded-xl border border-line bg-card text-fg shadow-xl">
           <div className="relative border-b border-line p-2">
             <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input

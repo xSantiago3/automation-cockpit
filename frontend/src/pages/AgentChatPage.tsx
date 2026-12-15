@@ -67,7 +67,7 @@ export function AgentChatPage() {
   };
 
   const reset = () => {
-    if (threadId) fetch(`/api/agent/chat/${threadId}`, { method: 'DELETE' }).catch(() => {});
+    if (import.meta.env.MODE !== 'lab' && threadId) fetch(`/api/agent/chat/${threadId}`, { method: 'DELETE' }).catch(() => {});
     sessionStorage.removeItem(KEY);
     setThreadId(undefined);
     setMsgs([]);
@@ -84,7 +84,7 @@ export function AgentChatPage() {
         </Button>
       </div>
 
-      {info.data && !info.data.llmConfigured && (
+      {import.meta.env.MODE === 'lab' ? <p className="rounded-lg bg-soft px-4 py-3 text-sm text-muted">Consulta local com dados fictícios. Use os comandos rápidos ou pergunte sobre um serviço do grafo, como Redis.</p> : info.data && !info.data.llmConfigured && (
         <div className="flex gap-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
           <span>
