@@ -21,7 +21,7 @@ const IMPLEMENTED: Record<string, () => React.JSX.Element> = {
   '/mttr-priority': MttrPage,
   '/automations-report': AutomationsReportPage,
   '/automations-report-new': AutomationsReportNewPage,
-  '/agent-chat': AgentChatPage,
+  '/agent-chat': import.meta.env.MODE === 'lab' ? GraphChat : AgentChatPage,
   '/agent-health-check': SiglaPage,
   '/automation-work': AutomationWorkPage,
   '/proposal': ProposalPage,
@@ -45,4 +45,20 @@ export function App() {
       </Route>
     </Routes>
   );
+}
+
+function GraphChat() {
+  const params = new URLSearchParams(location.search);
+  const search = new URLSearchParams();
+  for (const key of ['case','fault','step','trail','lang','fail','ticket']) {
+    if (params.has(key)) search.set(key, params.get(key)!);
+  }
+  const graph = '/graph/?' + search;
+  return <section className="space-y-3">
+    <a className="text-sm font-medium underline" href={graph}>
+      {search.get('lang') === 'en' ? 'Open graph explorer' : 'Abrir explorador do grafo'} ↗
+    </a>
+    {search.has('ticket') && <a className="ml-4 text-sm underline" href={'#/automation-work?inc='+encodeURIComponent(search.get('ticket')!)}>← {search.get('ticket')}</a>}
+    <iframe title="Knowledge Graph" src={graph+'&only=chat&theme=dark'} className="w-full rounded-xl border border-soft" style={{height:'max(500px, calc(100dvh - 190px))'}} />
+  </section>;
 }

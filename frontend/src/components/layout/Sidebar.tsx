@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Network, ArrowLeft, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react';
@@ -42,6 +43,13 @@ function Item({ page, collapsed, nested }: { page: PageRoute; collapsed: boolean
 }
 
 export function Sidebar({ close }: { close?: () => void } = {}) {
+  const [graphSearch, setGraphSearch] = useState(location.search);
+  useEffect(() => {
+    if (import.meta.env.MODE !== 'lab') return;
+    const update = () => setGraphSearch(location.search);
+    window.addEventListener('lab-checkpoint', update);
+    return () => window.removeEventListener('lab-checkpoint', update);
+  }, []);
   const [collapsed, setCollapsed] = useState(false);
   const { pathname } = useLocation();
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -57,7 +65,7 @@ export function Sidebar({ close }: { close?: () => void } = {}) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-2">
-        {import.meta.env.MODE === 'lab' && <a href={'/graph/?lang=' + (new URLSearchParams(location.search).get('lang')==='en'?'en':'pt')} title="Knowledge Graph" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-soft"><Network size={18}/>{!collapsed && 'Knowledge Graph'}</a>}
+        {import.meta.env.MODE === 'lab' && <a href={'/graph/' + graphSearch} title="Knowledge Graph" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-soft"><Network size={18}/>{!collapsed && 'Knowledge Graph'}</a>}
         {NAV.map((item) => {
           if (!isGroup(item)) return <Item key={item.path} page={item} collapsed={collapsed} />;
           const active = item.children.some((c) => c.path === pathname);

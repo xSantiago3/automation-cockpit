@@ -1,6 +1,6 @@
 import { availability, clients, color, journey, now, showcase, stamp, tickets, type Ticket } from './dataset';
 import { jobApi } from './jobs';
-import { impact, links } from './engine';
+
 type Params = Record<string, string | number | undefined>;
 function metrics(rows: Ticket[], from: Date, to: Date) {
   const a = rows.filter((r) => r.automated).length;
@@ -150,23 +150,6 @@ export function demo(path: string, q: Params = {}, body?: unknown): unknown {
   }
   if (path.startsWith('/api/agent/')) {
     if (path.endsWith('info')) return { llmConfigured: false };
-    if (path.endsWith('chat')) {
-      const text = String((body as { message: string }).message).toLowerCase();
-      const id = Object.keys(links).find((k) => text.includes(k));
-      const answer = id
-        ? '**Impacto de ' + id + '** · ' + impact(id).join(' ← ')
-        : text.includes('incidente')
-          ? tickets
-              .slice(0, 6)
-              .map((r) => r.number + ' · ' + r.description)
-              .join('\n\n')
-          : text.includes('cliente')
-            ? clients.join(' · ')
-            : text.includes('status')
-              ? 'Loja disponível. Dez serviços no grafo de demonstração.'
-              : 'Consulte /incidentes, /clientes, /status ou o impacto de um serviço. Exemplo: e se o Redis cair?';
-      return { answer, mode: 'command', threadId: 'demo', steps: [] };
-    }
     if (path.endsWith('ranking'))
       return {
         generatedAt,

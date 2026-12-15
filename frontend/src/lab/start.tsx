@@ -26,8 +26,7 @@ const checkpoints: Record<string, Phase[]> = {
   '6': ['ready', 'alert', 'rca', 'review', 'running', 'failed'],
 };
 
-const query = new URLSearchParams(location.search);
-const en = query.get('lang') === 'en';
+const en = new URLSearchParams(location.search).get('lang') === 'en';
 const t = (pt: string, eng: string) => (en ? eng : pt);
 const lang = en ? 'en' : 'pt';
 document.documentElement.lang = lang;
@@ -63,6 +62,7 @@ const coords: Record<string, number[]> = {
 };
 const source = 'https://github.com/xSantiago3/';
 export default function Simulation() {
+  const query = new URLSearchParams(location.search);
   const [index, select] = useState(
     Math.max(
       0,
@@ -84,8 +84,6 @@ export default function Simulation() {
   const [fail, inject] = useState(query.get('fail') === '1');
   const [focus, pick] = useState<string | null>(null);
   const [before, compare] = useState(false);
-  const [ask, question] = useState('');
-  const [answer, reply] = useState('');
   const affected = impact(target);
   const highlighted = focus ? impact(focus) : active || before ? affected : [];
   const { ticket, diagnosis, diff } = records.find((row) => row.ticket.ci === target)!;
@@ -108,8 +106,6 @@ export default function Simulation() {
     pick(null);
     inject(false);
     compare(false);
-    reply('');
-    question('');
   };
   function step() {
     if (phase === 'healthy') {
@@ -118,7 +114,6 @@ export default function Simulation() {
     }
     pick(null);
     compare(false);
-    reply('');
     log((h) => [...h, run(phase, fail)]);
   }
   useEffect(() => {
@@ -129,7 +124,13 @@ export default function Simulation() {
     }, 2000);
     return () => clearTimeout(timer);
   }, [phase, fail]);
-  const graph = '/graph/?theme=dark&lang=' + lang + '&case=' + target + '&fault=' + (active || before ? target : '') + resume;
+  const graph = '/graph/?lang=' + lang + '&case=' + target + '&fault=' + (active || before ? target : '') + resume;
+  useEffect(() => {
+    // Keep menu navigation and refresh on the same simulation checkpoint.
+    const search = graph.slice(graph.indexOf('?'));
+    window.history.replaceState(window.history.state, '', search + location.hash);
+    window.dispatchEvent(new Event('lab-checkpoint'));
+  }, [graph]);
   const status = events[phase];
   const statusClass = phase === 'failed' ? 'red' : active ? 'amber' : 'green';
 
@@ -389,30 +390,7 @@ export default function Simulation() {
             </Card>
             <Card className="p-5">
               <h2>{t('Consultar grafo', 'Query graph')}</h2>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const id = Object.keys(links).find((k) => ask.toLowerCase().includes(k));
-                  if (!id) {
-                    reply(t('Informe o nome de um serviço do grafo.', 'Enter a service name from the graph.'));
-                    return;
-                  }
-                  pick(id);
-                  reply(id + ' · ' + t('Impacto', 'Impact') + ' → ' + impact(id).join(', '));
-                }}
-              >
-                <input
-                  aria-label="Query"
-                  required
-                  value={ask}
-                  onChange={(e) => question(e.target.value)}
-                  placeholder={t('E se o Redis cair?', 'What if Redis fails?')}
-                />
-                <Button aria-label="OK">
-                  <ChevronRight />
-                </Button>
-              </form>
-              <p>{answer || t('Consulta local por nome do serviço.', 'Local lookup by service name.')}</p>
+              <a className="inline-flex items-center gap-2 text-accent" href={graph.replace('/graph/', '/lab/')+'#/agent-chat'}>{t('Conversar sobre ', 'Ask about ')}{incident} ↗</a>
             </Card>
           </div>
         </div>

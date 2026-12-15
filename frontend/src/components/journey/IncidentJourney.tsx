@@ -32,6 +32,11 @@ export function IncidentJourney({ number }: { number: string }) {
   return (
     <div className="space-y-5">
       <Header j={j} onRefresh={() => setForce((n) => n + 1)} refreshing={q.isFetching} />
+      {import.meta.env.MODE === 'lab' && (
+        <a className="block text-sm font-medium underline" href={'/lab/?ticket='+encodeURIComponent(j.incident.number)+'&lang='+(new URLSearchParams(location.search).get('lang')==='en'?'en':'pt')+'#/agent-chat'}>
+          {new URLSearchParams(location.search).get('lang')==='en'?'Ask the graph about ':'Perguntar ao grafo sobre '}{j.incident.number} ↗
+        </a>
+      )}
       <StageStrip j={j} />
       <Timeline j={j} />
     </div>
