@@ -25,7 +25,7 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b-4 border-brand-500 bg-brand-900 px-6 py-3 text-white">
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold">{page?.title ?? 'Automation Cockpit'}</h1>
+            <h1 className="truncate text-lg font-semibold">{page?.title ?? 'Command Center'}</h1>
             {page && <p className="truncate text-xs text-brand-200">{page.subtitle}</p>}
           </div>
           <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export function AppLayout() {
         </main>
         <footer className="flex justify-between border-t border-line bg-card px-6 py-2 text-xs text-muted">
           <span>
-            Automation Cockpit v{VERSION} ({BUILD_DATE})
+            Command Center v{VERSION} ({BUILD_DATE})
           </span>
         </footer>
       </div>

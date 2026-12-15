@@ -226,7 +226,7 @@ function DashboardView({ d, onRefresh, refreshing }: { d: Dashboard; onRefresh: 
             </div>
           ))}
         </div>
-        <p className="mt-2 text-[11px] text-muted">"Analisar RCA" fica desativado: o RCA será um agente separado consumido pelo cockpit via endpoint.</p>
+        <p className="mt-2 text-[11px] text-muted">"Analisar RCA" fica desativado: o RCA será um agente separado consumido pelo Command Center via endpoint.</p>
       </Card>
 
       {d.openIncidents.length > 0 && (

@@ -1,0 +1,51 @@
+[
+  {
+    "name": "restore_pool",
+    "status": "successful",
+    "elapsed": 39.94,
+    "id": 1,
+    "finished": "2026-12-15T00:20:18.454260Z"
+  },
+  {
+    "name": "restore_pool",
+    "status": "failed",
+    "elapsed": 3.956,
+    "id": 2,
+    "finished": "2026-12-15T00:20:23.527805Z"
+  },
+  {
+    "name": "restore_cache",
+    "status": "successful",
+    "elapsed": 3.857,
+    "id": 3,
+    "finished": "2026-12-15T00:20:29.619190Z"
+  },
+  {
+    "name": "resize",
+    "status": "successful",
+    "elapsed": 3.688,
+    "id": 4,
+    "finished": "2026-12-15T00:21:10.985825Z"
+  },
+  {
+    "name": "rollback",
+    "status": "successful",
+    "elapsed": 3.691,
+    "id": 5,
+    "finished": "2026-12-15T00:21:15.483888Z"
+  },
+  {
+    "name": "restore_index",
+    "status": "successful",
+    "elapsed": 3.685,
+    "id": 6,
+    "finished": "2026-12-15T00:21:19.953566Z"
+  },
+  {
+    "name": "scale_workers",
+    "status": "successful",
+    "elapsed": 3.675,
+    "id": 7,
+    "finished": "2026-12-15T00:21:24.464350Z"
+  }
+]

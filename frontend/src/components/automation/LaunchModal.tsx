@@ -211,7 +211,7 @@ export function LaunchModal({ template, onClose, title = 'Executar Automação',
               )}
 
               {d.blocking.passwords.length > 0 && (
-                <ErrorBox error={new Error(`o template pede senhas no lançamento (${d.blocking.passwords.join(', ')}), o que o cockpit não suporta. Salve as credenciais no AWX.`)} />
+                <ErrorBox error={new Error(`o template pede senhas no lançamento (${d.blocking.passwords.join(', ')}), o que o Command Center não suporta. Salve as credenciais no AWX.`)} />
               )}
               {!d.launchEnabled && <ErrorBox error={new Error('execução desabilitada neste ambiente (AWX_LAUNCH_ENABLED=0).')} />}
 

@@ -1,0 +1,52 @@
+apiVersion: awx.ansible.com/v1beta1
+kind: AWX
+metadata:
+  name: command
+  namespace: awx
+spec:
+  service_type: clusterip
+  projects_persistence: true
+  projects_storage_access_mode: ReadWriteOnce
+  projects_storage_size: 2Gi
+  postgres_storage_requirements:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: graph-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 3Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graph
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: graph}
+  template:
+    metadata:
+      labels: {app: graph}
+    spec:
+      containers:
+      - name: neo4j
+        image: neo4j:5.26-community
+        env:
+        - name: NEO4J_AUTH
+          valueFrom:
+            secretKeyRef: {name: graph-auth, key: auth}
+        - {name: NEO4J_server_memory_heap_max__size, value: 512m}
+        - {name: NEO4J_server_memory_heap_initial__size, value: 256m}
+        - {name: NEO4J_server_memory_pagecache_size, value: 128m}
+        volumeMounts:
+        - {name: data, mountPath: /data}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: graph-data}

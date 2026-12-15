@@ -51,9 +51,9 @@ export function Sidebar() {
       <div className="flex flex-col items-center gap-1 border-b border-line px-3 py-5">
         <div className="flex items-center gap-2">
           <span className="text-2xl font-bold text-brand-500">&gt;</span>
-          {!collapsed && <span className="text-2xl font-bold tracking-tight">Automation</span>}
+          {!collapsed && <span className="text-2xl font-bold tracking-tight">Command</span>}
         </div>
-        {!collapsed && <span className="text-[10px] font-semibold tracking-[0.2em] text-brand-600 dark:text-brand-300">COCKPIT</span>}
+        {!collapsed && <span className="text-[10px] font-semibold tracking-[0.2em] text-brand-600 dark:text-brand-300">CENTER</span>}
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-2">

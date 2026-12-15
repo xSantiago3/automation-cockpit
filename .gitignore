@@ -4,3 +4,5 @@ dist/
 *.log
 *.tsbuildinfo
 .claude/
+
+__pycache__/

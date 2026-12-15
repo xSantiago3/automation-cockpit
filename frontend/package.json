@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lab": "tsc -b && vite build --mode lab --outDir dist/lab",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

@@ -90,7 +90,7 @@ export const NAV: NavItem[] = [
     title: 'Health Check',
     subtitle: 'Verificações de saúde dos sistemas',
     icon: HeartPulse,
-    disabled: 'Desativado: o Health Check será um agente separado e o cockpit vai consumir o endpoint dele.',
+    disabled: 'Desativado: o Health Check será um agente separado e o Command Center vai consumir o endpoint dele.',
   },
   {
     path: '/automations',

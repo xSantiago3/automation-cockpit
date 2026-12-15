@@ -1,4 +1,4 @@
-# Automation Cockpit
+# Command Center
 
 Painel de operações que junta, numa tela só, o que está espalhado entre o **ServiceNow**, o **AWX/AAP** e o **Dynatrace**: disponibilidade por cliente, o trabalho dos robôs nos incidentes, a eficiência do atendimento (MTTR), a execução de automações e um **agente conversacional** (LLM) que consulta essas fontes por você.
 
@@ -114,3 +114,7 @@ Sem os eventos `workflow.*`, a tela usa a última etapa da jornada como fase atu
 ## Licença
 
 [MIT](LICENSE)
+
+## Live Engineering Lab
+
+[Public simulation](https://allan-oshima-portfolio.web.app/lab/) · [Private lab and offline build](lab/README.md)

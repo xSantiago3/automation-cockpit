@@ -1,0 +1,12 @@
+{
+  "store": ["gateway"],
+  "gateway": ["orders", "accounts"],
+  "orders": ["payments", "inventory", "queue"],
+  "accounts": [],
+  "payments": ["postgres"],
+  "inventory": ["redis"],
+  "queue": ["notifications"],
+  "postgres": [],
+  "redis": [],
+  "notifications": []
+}

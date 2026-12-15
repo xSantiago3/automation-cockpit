@@ -1,0 +1,188 @@
+[
+  {
+    "ticket": {
+      "number": "INC1001042",
+      "short_description": "Pagamentos indisponíveis",
+      "description": "pool exhausted · 5/5",
+      "category": "",
+      "ci": "payments"
+    },
+    "diagnosis": {
+      "hypothesis": "payments · pool exhausted · 5/5",
+      "drilldown": [
+        {
+          "camada": "Sinal",
+          "detalhe": "pool exhausted · 5/5 · p95 4800 ms"
+        },
+        {
+          "camada": "Config",
+          "detalhe": "DB_POOL=5"
+        }
+      ],
+      "recommended_actions": [
+        "DB_POOL=40"
+      ],
+      "metrics": {
+        "errors": "87%",
+        "p95": "4800 ms"
+      }
+    },
+    "diff": "- DB_POOL=5\n+ DB_POOL=40",
+    "playbook": "restore_pool"
+  },
+  {
+    "ticket": {
+      "number": "INC1001043",
+      "short_description": "Banco lento",
+      "description": "query timeout · 3100ms",
+      "category": "",
+      "ci": "postgres"
+    },
+    "diagnosis": {
+      "hypothesis": "postgres · query timeout · 3100ms",
+      "drilldown": [
+        {
+          "camada": "Sinal",
+          "detalhe": "query timeout · 3100ms · p95 3100 ms"
+        },
+        {
+          "camada": "Config",
+          "detalhe": "INDEX_ENABLED=false"
+        }
+      ],
+      "recommended_actions": [
+        "INDEX_ENABLED=true"
+      ],
+      "metrics": {
+        "errors": "34%",
+        "p95": "3100 ms"
+      }
+    },
+    "diff": "- INDEX_ENABLED=false\n+ INDEX_ENABLED=true",
+    "playbook": "restore_index"
+  },
+  {
+    "ticket": {
+      "number": "INC1001044",
+      "short_description": "Deploy com falha",
+      "description": "upstream 502 · release v42",
+      "category": "",
+      "ci": "gateway"
+    },
+    "diagnosis": {
+      "hypothesis": "gateway · upstream 502 · release v42",
+      "drilldown": [
+        {
+          "camada": "Sinal",
+          "detalhe": "upstream 502 · release v42 · p95 2200 ms"
+        },
+        {
+          "camada": "Config",
+          "detalhe": "RELEASE=v42"
+        }
+      ],
+      "recommended_actions": [
+        "RELEASE=v41"
+      ],
+      "metrics": {
+        "errors": "95%",
+        "p95": "2200 ms"
+      }
+    },
+    "diff": "- RELEASE=v42\n+ RELEASE=v41",
+    "playbook": "rollback"
+  },
+  {
+    "ticket": {
+      "number": "INC1001045",
+      "short_description": "Memória esgotada",
+      "description": "OOMKilled · 256Mi",
+      "category": "",
+      "ci": "orders"
+    },
+    "diagnosis": {
+      "hypothesis": "orders · OOMKilled · 256Mi",
+      "drilldown": [
+        {
+          "camada": "Sinal",
+          "detalhe": "OOMKilled · 256Mi · p95 3800 ms"
+        },
+        {
+          "camada": "Config",
+          "detalhe": "LIMIT=256Mi"
+        }
+      ],
+      "recommended_actions": [
+        "LIMIT=512Mi"
+      ],
+      "metrics": {
+        "errors": "73%",
+        "p95": "3800 ms"
+      }
+    },
+    "diff": "- LIMIT=256Mi\n+ LIMIT=512Mi",
+    "playbook": "resize"
+  },
+  {
+    "ticket": {
+      "number": "INC1001046",
+      "short_description": "Cache inacessível",
+      "description": "ECONNREFUSED · 6380",
+      "category": "",
+      "ci": "redis"
+    },
+    "diagnosis": {
+      "hypothesis": "redis · ECONNREFUSED · 6380",
+      "drilldown": [
+        {
+          "camada": "Sinal",
+          "detalhe": "ECONNREFUSED · 6380 · p95 2500 ms"
+        },
+        {
+          "camada": "Config",
+          "detalhe": "REDIS_PORT=6380"
+        }
+      ],
+      "recommended_actions": [
+        "REDIS_PORT=6379"
+      ],
+      "metrics": {
+        "errors": "61%",
+        "p95": "2500 ms"
+      }
+    },
+    "diff": "- REDIS_PORT=6380\n+ REDIS_PORT=6379",
+    "playbook": "restore_cache"
+  },
+  {
+    "ticket": {
+      "number": "INC1001047",
+      "short_description": "Fila acumulada",
+      "description": "lag=1840 · consumers=0",
+      "category": "",
+      "ci": "queue"
+    },
+    "diagnosis": {
+      "hypothesis": "queue · lag=1840 · consumers=0",
+      "drilldown": [
+        {
+          "camada": "Sinal",
+          "detalhe": "lag=1840 · consumers=0 · p95 6900 ms"
+        },
+        {
+          "camada": "Config",
+          "detalhe": "WORKERS=0"
+        }
+      ],
+      "recommended_actions": [
+        "WORKERS=3"
+      ],
+      "metrics": {
+        "errors": "15%",
+        "p95": "6900 ms"
+      }
+    },
+    "diff": "- WORKERS=0\n+ WORKERS=3",
+    "playbook": "scale_workers"
+  }
+]

@@ -16,6 +16,28 @@ import { proposalRouter } from './routes/proposal.js';
 import { robotsRouter } from './routes/robots.js';
 
 const app = express();
+const labKey = process.env.LAB_PASSWORD;
+if (labKey) {
+  // Background polling must not keep the sandbox alive.
+  const idle = setTimeout(() => process.exit(0), 30 * 60 * 1000);
+  idle.unref();
+  const expected = 'Basic ' + Buffer.from('admin:' + labKey).toString('base64');
+  const origin = 'http://127.0.0.1:' + config.port;
+  app.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('X-Frame-Options', 'DENY');
+    if (req.get('host') !== new URL(origin).host || (req.method !== 'GET' && req.get('origin') !== origin)) {
+      res.sendStatus(403);
+      return;
+    }
+    if (req.get('authorization') !== expected) {
+      res.set('WWW-Authenticate', 'Basic realm="Private AIOps Lab"').sendStatus(401);
+      return;
+    }
+    if (req.method === 'POST' || req.get('sec-fetch-dest') === 'document') idle.refresh();
+    next();
+  });
+}
 app.use(express.json());
 
 app.use('/api/health', healthRouter);
@@ -50,6 +72,8 @@ const onError: ErrorRequestHandler = (err, _req, res, _next) => {
 };
 app.use(onError);
 
-app.listen(config.port, () => {
-  console.log(`Automation Cockpit API em http://localhost:${config.port}`);
-});
+const listen = () => {
+  console.log(`Command Center API em http://localhost:${config.port}`);
+};
+if (labKey) app.listen(config.port, '127.0.0.1', listen);
+else app.listen(config.port, listen);
