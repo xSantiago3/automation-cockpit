@@ -1,6 +1,7 @@
 """Forward only new private AWX jobs. Never retry a dispatch whose outcome is uncertain."""
 from pathlib import Path
 import json,os,sqlite3,subprocess,time,urllib.request
+from http.client import HTTPException
 base=Path(__file__).resolve().parents[2]
 db=sqlite3.connect(base/'.vm/events.sqlite')
 db.execute('create table if not exists events(id integer primary key, job text, state text, delivery text)')
@@ -23,10 +24,11 @@ def record(job,enabled):
 if __name__=='__main__':
     enabled=os.getenv('LAB_ALERTS')=='1' and bool(os.getenv('LAB_PERSONAL_SUFFIX')) and bool(os.getenv('LAB_SENDER_SUFFIX'))
     # Establish the initial watermark with delivery disabled. Do not replay old jobs.
-    for job in jobs():record(job,False)
+    initialized=False
     while True:
         try:
             items=jobs()
-            for job in reversed(items):record(job,enabled)
-        except (OSError,ValueError,KeyError): print('Unable to read jobs',flush=True)
+            for job in reversed(items):record(job,enabled and initialized)
+            initialized=True
+        except (OSError,ValueError,KeyError,HTTPException): print('Unable to read jobs',flush=True)
         time.sleep(12)
